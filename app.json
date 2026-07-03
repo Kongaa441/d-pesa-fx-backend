@@ -3,6 +3,7 @@
     "name": "D-pesa-fx",
     "slug": "D-pesa-fx",
     "version": "1.0.0",
+    "scheme": "dpesafx",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -16,10 +17,20 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.Dpesafx"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "b92e6013-9bd3-4136-b978-20ab27dfd757"
+      }
     }
   }
 }
