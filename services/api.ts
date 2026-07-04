@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../constants/config";
+export const API_BASE_URL = "https://api.d-pesafx.online/api";
 
 export async function apiRequest(
   endpoint: string,
@@ -6,25 +6,25 @@ export async function apiRequest(
   body?: any,
   token?: string
 ) {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: token ? `Bearer ${token}` : "",
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  try {
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: token ? `Bearer ${token}` : "",
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
 
-  const data = await response.json();
+    const data = await res.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "Something went wrong");
+    if (!res.ok) {
+      throw new Error(data.message || "API Error");
+    }
+
+    return data;
+  } catch (err) {
+    console.log("API ERROR:", err);
+    throw err;
   }
-
-  return data;
 }
-
-
-
-
-

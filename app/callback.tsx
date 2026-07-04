@@ -1,14 +1,8 @@
 import { useEffect } from "react";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import {
-  View,
-  ActivityIndicator,
-  Text,
-  Alert,
-} from "react-native";
+import { View, ActivityIndicator, Text, Alert } from "react-native";
 
 export default function Callback() {
-
   const router = useRouter();
 
   const {
@@ -23,22 +17,15 @@ export default function Callback() {
   } = useLocalSearchParams();
 
   useEffect(() => {
-
     if (error) {
-
-      Alert.alert(
-        "Deriv Login Failed",
-        String(error)
-      );
+      Alert.alert("Deriv Login Failed", String(error));
 
       router.replace("/login");
 
       return;
-
     }
 
     if (token) {
-
       console.log("JWT:", token);
       console.log("Nickname:", nickname);
       console.log("Login ID:", loginId);
@@ -59,13 +46,10 @@ export default function Callback() {
           country,
         },
       });
-
     }
-
   }, []);
 
   return (
-
     <View
       style={{
         flex: 1,
@@ -73,7 +57,6 @@ export default function Callback() {
         alignItems: "center",
       }}
     >
-
       <ActivityIndicator size="large" color="#1565C0" />
 
       <Text
@@ -84,14 +67,6 @@ export default function Callback() {
       >
         Connecting to Deriv...
       </Text>
-
     </View>
-
   );
-
 }
-
-
-
-
-

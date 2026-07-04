@@ -11,26 +11,17 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 export default function MT5Screen() {
   return (
     <ScrollView style={styles.container}>
-
       <Text style={styles.title}>MetaTrader 5</Text>
 
       <View style={styles.card}>
+        <MaterialCommunityIcons name="chart-line" size={60} color="#1565C0" />
 
-        <MaterialCommunityIcons
-          name="chart-line"
-          size={60}
-          color="#1565C0"
-        />
-
-        <Text style={styles.account}>
-          No MT5 Account Connected
-        </Text>
+        <Text style={styles.account}>No MT5 Account Connected</Text>
 
         <Text style={styles.subtitle}>
-          Connect your Deriv MT5 account to start trading Forex,
-          Commodities and Synthetic Indices.
+          Connect your Deriv MT5 account to start trading Forex, Commodities and
+          Synthetic Indices.
         </Text>
-
       </View>
 
       <View style={styles.infoCard}>
@@ -48,17 +39,12 @@ export default function MT5Screen() {
       </View>
 
       <TouchableOpacity style={styles.button}>
-        <Text style={styles.buttonText}>
-          Connect MT5 Account
-        </Text>
+        <Text style={styles.buttonText}>Connect MT5 Account</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.buttonOutline}>
-        <Text style={styles.outlineText}>
-          Open MT5 Terminal
-        </Text>
+        <Text style={styles.outlineText}>Open MT5 Terminal</Text>
       </TouchableOpacity>
-
     </ScrollView>
   );
 }
@@ -146,9 +132,3 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
 });
-
-
-
-
-
-

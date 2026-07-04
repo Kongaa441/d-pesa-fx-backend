@@ -21,7 +21,7 @@ export default function AppealScreen() {
 
     Alert.alert(
       "Appeal Submitted",
-      "Your appeal has been submitted successfully."
+      "Your appeal has been submitted successfully.",
     );
 
     setSubject("");
@@ -54,13 +54,8 @@ export default function AppealScreen() {
           style={styles.messageInput}
         />
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={submitAppeal}
-        >
-          <Text style={styles.buttonText}>
-            Submit Appeal
-          </Text>
+        <TouchableOpacity style={styles.button} onPress={submitAppeal}>
+          <Text style={styles.buttonText}>Submit Appeal</Text>
         </TouchableOpacity>
       </View>
 
@@ -68,23 +63,15 @@ export default function AppealScreen() {
         <Text style={styles.historyTitle}>Recent Appeals</Text>
 
         <View style={styles.item}>
-          <Text style={styles.itemTitle}>
-            Withdrawal Delay
-          </Text>
+          <Text style={styles.itemTitle}>Withdrawal Delay</Text>
 
-          <Text style={styles.statusPending}>
-            Pending
-          </Text>
+          <Text style={styles.statusPending}>Pending</Text>
         </View>
 
         <View style={styles.item}>
-          <Text style={styles.itemTitle}>
-            Deposit Issue
-          </Text>
+          <Text style={styles.itemTitle}>Deposit Issue</Text>
 
-          <Text style={styles.statusResolved}>
-            Resolved
-          </Text>
+          <Text style={styles.statusResolved}>Resolved</Text>
         </View>
       </View>
     </ScrollView>
@@ -183,8 +170,3 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 });
-
-
-
-
-

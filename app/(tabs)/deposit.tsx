@@ -23,7 +23,7 @@ export default function Deposit() {
 
     Alert.alert(
       "Deposit Request",
-      `Amount: ${amount} ${currency}\nAgent: ${paymentAgent}`
+      `Amount: ${amount} ${currency}\nAgent: ${paymentAgent}`,
     );
 
     // NEXT STEP:
@@ -32,17 +32,12 @@ export default function Deposit() {
 
   return (
     <ScrollView style={styles.container}>
-
       <Text style={styles.title}>Deposit Funds</Text>
 
       <View style={styles.card}>
-
         <Text style={styles.label}>Available Balance</Text>
 
-        <Text style={styles.balance}>
-          $0.00
-        </Text>
-
+        <Text style={styles.balance}>$0.00</Text>
       </View>
 
       <Text style={styles.label}>Amount</Text>
@@ -82,15 +77,9 @@ export default function Deposit() {
         </Picker>
       </View>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={deposit}
-      >
-        <Text style={styles.buttonText}>
-          Continue Deposit
-        </Text>
+      <TouchableOpacity style={styles.button} onPress={deposit}>
+        <Text style={styles.buttonText}>Continue Deposit</Text>
       </TouchableOpacity>
-
     </ScrollView>
   );
 }
@@ -157,8 +146,3 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
 });
-
-
-
-
-

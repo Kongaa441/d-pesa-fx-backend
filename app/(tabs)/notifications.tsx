@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-} from "react-native";
+import { View, Text, StyleSheet, FlatList } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 const notifications = [
@@ -45,41 +40,25 @@ const notifications = [
 export default function NotificationsScreen() {
   return (
     <View style={styles.container}>
-
-      <Text style={styles.title}>
-        Notifications
-      </Text>
+      <Text style={styles.title}>Notifications</Text>
 
       <FlatList
         data={notifications}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.card}>
-
-            <Ionicons
-              name={item.icon as any}
-              size={35}
-              color={item.color}
-            />
+            <Ionicons name={item.icon as any} size={35} color={item.color} />
 
             <View style={styles.textContainer}>
-              <Text style={styles.heading}>
-                {item.title}
-              </Text>
+              <Text style={styles.heading}>{item.title}</Text>
 
-              <Text style={styles.message}>
-                {item.message}
-              </Text>
+              <Text style={styles.message}>{item.message}</Text>
 
-              <Text style={styles.time}>
-                {item.time}
-              </Text>
+              <Text style={styles.time}>{item.time}</Text>
             </View>
-
           </View>
         )}
       />
-
     </View>
   );
 }
@@ -128,8 +107,3 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 });
-
-
-
-
-

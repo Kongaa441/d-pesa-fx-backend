@@ -1,12 +1,6 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, Image, StyleSheet, ActivityIndicator } from "react-native";
 
 export default function SplashScreen() {
   useEffect(() => {
@@ -26,9 +20,7 @@ export default function SplashScreen() {
 
       <Text style={styles.title}>D-PESA FX</Text>
 
-      <Text style={styles.subtitle}>
-        Fast • Secure • Reliable
-      </Text>
+      <Text style={styles.subtitle}>Fast • Secure • Reliable</Text>
 
       <ActivityIndicator
         size="large"
@@ -67,8 +59,3 @@ const styles = StyleSheet.create({
     color: "#666",
   },
 });
-
-
-
-
-

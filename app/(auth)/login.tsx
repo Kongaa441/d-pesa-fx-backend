@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   View,
- Text,
+  Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
@@ -46,7 +46,6 @@ export default function Login() {
 
   return (
     <View style={styles.container}>
-
       <Text style={styles.title}>Welcome Back</Text>
 
       <TextInput
@@ -65,23 +64,15 @@ export default function Login() {
         secureTextEntry
       />
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleLogin}
-      >
+      <TouchableOpacity style={styles.button} onPress={handleLogin}>
         <Text style={styles.buttonText}>
           {loading ? "Logging in..." : "Login"}
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        onPress={() => router.push("/(auth)/signup")}
-      >
-        <Text style={styles.link}>
-          Don't have an account? Sign Up
-        </Text>
+      <TouchableOpacity onPress={() => router.push("/(auth)/signup")}>
+        <Text style={styles.link}>Don't have an account? Sign Up</Text>
       </TouchableOpacity>
-
     </View>
   );
 }
@@ -129,8 +120,3 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 });
-
-
-
-
-

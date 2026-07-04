@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   View,
- Text,
+  Text,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -28,7 +28,7 @@ export default function Withdraw() {
 
     Alert.alert(
       "Withdrawal Request",
-      `Amount: ${amount} ${currency}\nAgent: ${agent}`
+      `Amount: ${amount} ${currency}\nAgent: ${agent}`,
     );
 
     // NEXT:
@@ -81,10 +81,7 @@ export default function Withdraw() {
         </Picker>
       </View>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleWithdraw}
-      >
+      <TouchableOpacity style={styles.button} onPress={handleWithdraw}>
         <Text style={styles.buttonText}>Withdraw Now</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -158,8 +155,3 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 });
-
-
-
-
-

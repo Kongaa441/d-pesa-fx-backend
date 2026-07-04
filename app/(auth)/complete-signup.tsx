@@ -1,191 +1,100 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
+  ActivityIndicator,
   StyleSheet,
   Alert,
-  ActivityIndicator,
-  ScrollView,
 } from "react-native";
 
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, router } from "expo-router";
 import { apiRequest } from "../../services/api";
+import { saveToken } from "../../utils/storage";
 
 export default function CompleteSignup() {
-  const { signupSessionId } = useLocalSearchParams();
+  const params = useLocalSearchParams();
+  const [loading, setLoading] = useState(true);
 
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  useEffect(() => {
+    completeSignup();
+  }, []);
 
-  const [loading, setLoading] = useState(false);
-
-  async function handleCompleteSignup() {
-    if (!phone.trim()) {
-      Alert.alert("Error", "Phone number is required.");
-      return;
-    }
-
-    if (!password) {
-      Alert.alert("Error", "Password is required.");
-      return;
-    }
-
-    if (password.length < 6) {
-      Alert.alert(
-        "Weak Password",
-        "Password must be at least 6 characters."
-      );
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match.");
-      return;
-    }
-
+  async function completeSignup() {
     try {
-      setLoading(true);
+      console.log("Signup params:", params);
 
+      const signupSessionId = params.signupSessionId;
+
+      if (!signupSessionId) {
+        Alert.alert("Error", "Missing signup session");
+        router.replace("/(auth)/signup");
+        return;
+      }
+
+      // CALL BACKEND TO FINALIZE SIGNUP
       const response = await apiRequest(
         "/auth/complete-signup",
         "POST",
         {
           signupSessionId,
-          phone,
-          password,
         }
       );
 
-      // Later we will save JWT using Expo Secure Store
+      console.log("Signup Response:", response);
 
-      Alert.alert(
-        "Welcome",
-        "Your D-Pesa FX account has been created."
-      );
+      if (!response.success) {
+        Alert.alert("Signup Failed", response.message);
+        router.replace("/(auth)/signup");
+        return;
+      }
 
-      router.replace("/(tabs)/dashboard");
+      // SAVE TOKEN
+      await saveToken(response.token);
+
+      // GO TO APP
+      router.replace("/(tabs)");
+
     } catch (err: any) {
+      console.log("Complete Signup Error:", err);
+
       Alert.alert(
-        "Registration Failed",
-        err.message || "Something went wrong."
+        "Error",
+        err.message || "Signup failed"
       );
+
+      router.replace("/(auth)/signup");
+
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Text style={styles.title}>
-        Complete Registration
+    <View style={styles.container}>
+
+      <ActivityIndicator size="large" color="#1565C0" />
+
+      <Text style={styles.text}>
+        Completing your account...
       </Text>
 
-      <Text style={styles.subtitle}>
-        Your Deriv account has been connected successfully.
-        {"\n\n"}
-        Complete your D-Pesa FX account by entering your phone number and creating a password.
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Phone Number"
-        keyboardType="phone-pad"
-        value={phone}
-        onChangeText={setPhone}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Create Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Confirm Password"
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-      />
-
-      <TouchableOpacity
-        style={styles.button}
-        disabled={loading}
-        onPress={handleCompleteSignup}
-      >
-        {loading ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.buttonText}>
-            Finish Registration
-          </Text>
-        )}
-      </TouchableOpacity>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-  },
-
-  content: {
-    padding: 25,
     justifyContent: "center",
-    flexGrow: 1,
+    alignItems: "center",
+    backgroundColor: "#fff",
   },
 
-  title: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#1565C0",
-    marginBottom: 15,
-    textAlign: "center",
-  },
-
-  subtitle: {
+  text: {
+    marginTop: 15,
     fontSize: 16,
     color: "#666",
-    textAlign: "center",
-    lineHeight: 24,
-    marginBottom: 40,
   },
 
-  input: {
-    backgroundColor: "#F5F5F5",
-    borderRadius: 10,
-    padding: 16,
-    marginBottom: 20,
-    fontSize: 16,
-  },
-
-  button: {
-    backgroundColor: "#1565C0",
-    borderRadius: 10,
-    padding: 18,
-    marginTop: 10,
-  },
-
-  buttonText: {
-    color: "#FFFFFF",
-    textAlign: "center",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
 });
-
-
-
-
-

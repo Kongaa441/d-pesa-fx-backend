@@ -1,109 +1,68 @@
-import { useEffect } from "react";
-import { router, useLocalSearchParams } from "expo-router";
-import {
-    ActivityIndicator,
-    View,
-    StyleSheet
-} from "react-native";
+import React, { useEffect } from "react";
+import { View, Text, ActivityIndicator, StyleSheet, Alert } from "react-native";
+import { useLocalSearchParams, router } from "expo-router";
+import { API_BASE_URL } from "../../constants/config";
 
 export default function Callback() {
+  const params = useLocalSearchParams();
 
-    const {
+  useEffect(() => {
+    handleCallback();
+  }, []);
 
-        token,
+  async function handleCallback() {
+    try {
+      console.log("Callback received:", params);
 
-        existingUser,
+      const query = new URLSearchParams(params as any).toString();
 
-        signupSessionId,
+      const response = await fetch(
+        `${API_BASE_URL}/deriv/callback?${query}`
+      );
 
-        error
+      const data = await response.json();
 
-    } = useLocalSearchParams();
+      console.log("Callback Response:", data);
 
-    useEffect(() => {
+      if (!data.success && !data.token) {
+        Alert.alert("Login Failed", "Unable to complete login");
+        router.replace("/(auth)/login");
+        return;
+      }
 
-        // OAuth failed
+      // SUCCESS → go to app
+      if (data.token) {
+        router.replace("/(tabs)");
+      } else {
+        router.replace("/(auth)/complete-signup");
+      }
 
-        if (error) {
+    } catch (err: any) {
+      console.log("Callback Error:", err);
 
-            alert(error);
+      Alert.alert("Error", err.message || "Callback failed");
+      router.replace("/(auth)/login");
+    }
+  }
 
-            router.replace("/(auth)/connect-deriv");
-
-            return;
-
-        }
-
-        // Existing User
-
-        if (existingUser === "true" && token) {
-
-            // Later we'll save JWT securely
-
-            router.replace("/(tabs)/dashboard");
-
-            return;
-
-        }
-
-        // New User
-
-        if (signupSessionId) {
-
-            router.replace({
-
-                pathname: "/(auth)/complete-signup",
-
-                params: {
-
-                    signupSessionId
-
-                }
-
-            });
-
-            return;
-
-        }
-
-        // Invalid callback
-
-        router.replace("/(auth)/connect-deriv");
-
-    }, []);
-
-    return (
-
-        <View style={styles.container}>
-
-            <ActivityIndicator
-                size="large"
-                color="#1565C0"
-            />
-
-        </View>
-
-    );
-
+  return (
+    <View style={styles.container}>
+      <ActivityIndicator size="large" color="#1565C0" />
+      <Text style={styles.text}>Finishing login...</Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
 
-    container: {
-
-        flex: 1,
-
-        justifyContent: "center",
-
-        alignItems: "center",
-
-        backgroundColor: "#FFFFFF"
-
-    }
-
+  text: {
+    marginTop: 15,
+    fontSize: 16,
+    color: "#666",
+  },
 });
-
-
-
-
-
