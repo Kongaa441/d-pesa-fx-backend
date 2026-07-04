@@ -11,8 +11,6 @@ export default function AuthLayout() {
 
       <Stack.Screen name="callback" />
 
-      <Stack.Screen name="connect-deriv" />
-
       <Stack.Screen name="complete-signup" />
     </Stack>
   );
