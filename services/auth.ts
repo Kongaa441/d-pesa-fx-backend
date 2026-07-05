@@ -1,9 +1,23 @@
 import { apiRequest } from "./api";
 
-export const registerUser = (data: any) =>
-  apiRequest("/auth/signup", "POST", data);
+type RegisterData = {
+  signupSessionId: string;
+  nickname: string;
+  phone: string;
+  password: string;
+  confirmPassword: string;
+};
 
-export const loginUser = (data: any) => apiRequest("/auth/login", "POST", data);
+type LoginData = {
+  email: string;
+  password: string;
+};
+
+export const registerUser = (data: RegisterData) =>
+  apiRequest("/auth/complete-signup", "POST", data);
+
+export const loginUser = (data: LoginData) =>
+  apiRequest("/auth/login", "POST", data);
 
 export const getProfile = (token: string) =>
   apiRequest("/auth/profile", "GET", undefined, token);

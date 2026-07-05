@@ -1,21 +1,52 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   Image,
-  Linking,
   Alert,
+  ActivityIndicator,
 } from "react-native";
+import * as Linking from "expo-linking";
 import { router } from "expo-router";
+import { apiRequest } from "../../services/api";
 
 export default function AuthScreen() {
+  const [loadingDeriv, setLoadingDeriv] = useState(false);
+
   async function createDerivAccount() {
     try {
-      await Linking.openURL("https://api.d-pesafx.online/api/affiliate/deriv");
-    } catch (err) {
-      Alert.alert("Connection Error", "Unable to open Deriv registration.");
+      setLoadingDeriv(true);
+
+      const data = await apiRequest("/affiliate/deriv");
+
+      if (!data?.success || !data?.url) {
+        Alert.alert(
+          "Connection Error",
+          data?.message || "Unable to open Deriv registration."
+        );
+        return;
+      }
+
+      const supported = await Linking.canOpenURL(data.url);
+
+      if (!supported) {
+        Alert.alert(
+          "Connection Error",
+          "Unable to open Deriv registration."
+        );
+        return;
+      }
+
+      await Linking.openURL(data.url);
+    } catch (err: any) {
+      Alert.alert(
+        "Connection Error",
+        err.message || "Unable to open Deriv registration."
+      );
+    } finally {
+      setLoadingDeriv(false);
     }
   }
 
@@ -30,16 +61,12 @@ export default function AuthScreen() {
         application.
       </Text>
 
-      {/* CREATE ACCOUNT */}
-
       <TouchableOpacity
         style={styles.signupButton}
         onPress={() => router.push("/(auth)/signup")}
       >
         <Text style={styles.buttonText}>CREATE D-PESA FX ACCOUNT</Text>
       </TouchableOpacity>
-
-      {/* LOGIN */}
 
       <TouchableOpacity
         style={styles.loginButton}
@@ -48,26 +75,25 @@ export default function AuthScreen() {
         <Text style={styles.buttonText}>LOGIN TO D-PESA FX</Text>
       </TouchableOpacity>
 
-      {/* INFORMATION */}
-
       <Text style={styles.derivTitle}>Don't have a Deriv account?</Text>
 
       <Text style={styles.derivDescription}>
         To use D-PESA FX you need a Deriv account.
         {"\n\n"}
-        Tap the button below to create your Deriv account.
-        {"\n\n"}
-        Once your account has been created, return here and tap
-        {"\n"}
-        CREATE D-PESA FX ACCOUNT
-        {"\n"}
+        Tap the button below to create a Deriv account and link it to D-PESA FX
         to securely connect your account.
       </Text>
 
-      {/* CREATE DERIV */}
-
-      <TouchableOpacity style={styles.derivButton} onPress={createDerivAccount}>
-        <Text style={styles.derivButtonText}>CREATE DERIV ACCOUNT</Text>
+      <TouchableOpacity
+        style={[styles.derivButton, loadingDeriv && styles.buttonDisabled]}
+        onPress={createDerivAccount}
+        disabled={loadingDeriv}
+      >
+        {loadingDeriv ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.derivButtonText}>CREATE DERIV ACCOUNT</Text>
+        )}
       </TouchableOpacity>
     </View>
   );
@@ -121,6 +147,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 35,
     elevation: 3,
+  },
+
+  buttonDisabled: {
+    opacity: 0.7,
   },
 
   buttonText: {
