@@ -27,11 +27,20 @@ exports.callback = async (req, res) => {
             error
         } = req.query;
 
+        console.log("======================================");
+        console.log("DERIV CALLBACK RECEIVED");
+        console.log("Code:", code);
+        console.log("State:", state);
+        console.log("Error:", error);
+        console.log("======================================");
+
         // ============================
         // OAuth Error
         // ============================
 
         if (error) {
+
+            console.log("OAuth Error:", error);
 
             return res.redirect(
                 `${deriv.FRONTEND_URL}?error=${encodeURIComponent(error)}`
@@ -44,6 +53,8 @@ exports.callback = async (req, res) => {
         // ============================
 
         if (!code || !state) {
+
+            console.log("Missing code or state");
 
             return res.status(400).json({
 
@@ -61,6 +72,8 @@ exports.callback = async (req, res) => {
 
         const codeVerifier =
             pkceStore.get(state);
+
+        console.log("PKCE Code Verifier:", codeVerifier ? "FOUND" : "NOT FOUND");
 
         if (!codeVerifier) {
 
@@ -80,11 +93,16 @@ exports.callback = async (req, res) => {
         // Exchange Code For Token
         // ============================
 
+        console.log("Exchanging authorization code...");
+
         const tokenData =
             await derivService.exchangeCodeForToken(
                 code,
                 codeVerifier
             );
+
+        console.log("Token exchange successful!");
+        console.log(tokenData);
 
         const accessToken =
             tokenData.access_token;
@@ -93,17 +111,27 @@ exports.callback = async (req, res) => {
         // Fetch Deriv Profile
         // ============================
 
+        console.log("Fetching Deriv profile...");
+
         const profile =
             await derivService.getProfile(
                 accessToken
             );
 
+        console.log("Profile received:");
+        console.log(profile);
+
         const derivUser =
             derivService.buildUser(profile);
+
+        console.log("Built User:");
+        console.log(derivUser);
 
         // ============================
         // Existing User?
         // ============================
+
+        console.log("Checking existing user...");
 
         const existingUser =
             findByLoginId(
@@ -111,6 +139,8 @@ exports.callback = async (req, res) => {
             );
 
         if (existingUser) {
+
+            console.log("Existing user found.");
 
             existingUser.derivConnected = true;
 
@@ -139,6 +169,8 @@ exports.callback = async (req, res) => {
 
             );
 
+            console.log("Redirecting existing user...");
+
             return res.redirect(
 
                 `${deriv.FRONTEND_URL}?` +
@@ -159,6 +191,8 @@ exports.callback = async (req, res) => {
         // New User
         // ============================
 
+        console.log("Creating signup session...");
+
         const signupSessionId =
             createSignupSession({
 
@@ -167,6 +201,10 @@ exports.callback = async (req, res) => {
                 derivUser
 
             });
+
+        console.log("Signup Session ID:", signupSessionId);
+
+        console.log("Redirecting to Complete Signup...");
 
         return res.redirect(
 
@@ -184,9 +222,10 @@ exports.callback = async (req, res) => {
 
     catch (err) {
 
-        console.error(
-            err.response?.data || err.message
-        );
+        console.log("======================================");
+        console.log("CALLBACK FAILED");
+        console.log(err.response?.data || err.message);
+        console.log("======================================");
 
         return res.status(500).json({
 

@@ -1,34 +1,85 @@
 const axios = require("axios");
 const deriv = require("../config/derivConfig");
 
+function deriveNickname(fullName = "", email = "") {
+  const firstName = String(fullName).trim().split(/\s+/)[0];
+  if (firstName) return firstName;
+
+  const emailName = String(email).trim().split("@")[0];
+  return emailName || "";
+}
+
+function pickPrimaryAccount(profile = {}, loginId = "") {
+  const accounts = Array.isArray(profile.account_list)
+    ? profile.account_list
+    : [];
+
+  const target = String(
+    loginId || profile.loginid || profile.loginId || ""
+  ).toLowerCase();
+
+  return (
+    accounts.find(
+      (acc) =>
+        String(acc.loginid || acc.loginId || "").toLowerCase() === target
+    ) || accounts[0] || null
+  );
+}
+
 // =====================================
 // Exchange Authorization Code For Token
 // =====================================
 
 exports.exchangeCodeForToken = async (code, codeVerifier) => {
-    try {
-        const response = await axios.post(
-            deriv.TOKEN_URL,
-            new URLSearchParams({
-                grant_type: "authorization_code",
-                client_id: deriv.CLIENT_ID,
-                code,
-                redirect_uri: deriv.REDIRECT_URI,
-                code_verifier: codeVerifier
-            }),
-            {
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                }
-            }
-        );
+  try {
+    const response = await axios.post(
+      deriv.TOKEN_URL,
+      new URLSearchParams({
+        grant_type: "authorization_code",
+        app_id: deriv.APP_ID,
+        code,
+        redirect_uri: deriv.REDIRECT_URI,
+        code_verifier: codeVerifier,
+      }),
+      {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      }
+    );
 
-        return response.data;
+    console.log("======================================");
+    console.log("✅ TOKEN EXCHANGE SUCCESS");
+    console.log(response.data);
+    console.log("======================================");
 
-    } catch (err) {
-        console.error("Token Exchange Error:", err.response?.data || err.message);
-        throw err;
-    }
+    return response.data;
+  } catch (err) {
+    console.log("");
+    console.log("========== TOKEN EXCHANGE ERROR ==========");
+    console.log("Status:");
+    console.log(err.response?.status);
+
+    console.log("");
+
+    console.log("Headers:");
+    console.log(err.response?.headers);
+
+    console.log("");
+
+    console.log("Data:");
+    console.log(err.response?.data);
+
+    console.log("");
+
+    console.log("Message:");
+    console.log(err.message);
+
+    console.log("==========================================");
+    console.log("");
+
+    throw err;
+  }
 };
 
 // =====================================
@@ -36,22 +87,24 @@ exports.exchangeCodeForToken = async (code, codeVerifier) => {
 // =====================================
 
 exports.getProfile = async (accessToken) => {
-    try {
-        const response = await axios.get(
-            `${deriv.API_URL}/user/profile`,
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`
-                }
-            }
-        );
+  try {
+    const response = await axios.get(`${deriv.API_URL}/user/profile`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
 
-        return response.data;
+    return response.data;
+  } catch (err) {
+    console.log("");
+    console.log("========== PROFILE ERROR ==========");
+    console.log(err.response?.status);
+    console.log(err.response?.data);
+    console.log("===================================");
+    console.log("");
 
-    } catch (err) {
-        console.error("Profile Error:", err.response?.data || err.message);
-        throw err;
-    }
+    throw err;
+  }
 };
 
 // =====================================
@@ -59,22 +112,24 @@ exports.getProfile = async (accessToken) => {
 // =====================================
 
 exports.getAccounts = async (accessToken) => {
-    try {
-        const response = await axios.get(
-            `${deriv.API_URL}/trading/v1/accounts`,
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`
-                }
-            }
-        );
+  try {
+    const response = await axios.get(`${deriv.API_URL}/trading/v1/accounts`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
 
-        return response.data;
+    return response.data;
+  } catch (err) {
+    console.log("");
+    console.log("========== ACCOUNT ERROR ==========");
+    console.log(err.response?.status);
+    console.log(err.response?.data);
+    console.log("===================================");
+    console.log("");
 
-    } catch (err) {
-        console.error("Accounts Error:", err.response?.data || err.message);
-        throw err;
-    }
+    throw err;
+  }
 };
 
 // =====================================
@@ -82,46 +137,48 @@ exports.getAccounts = async (accessToken) => {
 // =====================================
 
 exports.getWallets = async (accessToken) => {
-    try {
-        const response = await axios.get(
-            `${deriv.API_URL}/trading/v1/wallets`,
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`
-                }
-            }
-        );
+  try {
+    const response = await axios.get(`${deriv.API_URL}/trading/v1/wallets`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
 
-        return response.data;
+    return response.data;
+  } catch (err) {
+    console.log("");
+    console.log("========== WALLET ERROR ==========");
+    console.log(err.response?.status);
+    console.log(err.response?.data);
+    console.log("==================================");
+    console.log("");
 
-    } catch (err) {
-        console.error("Wallet Error:", err.response?.data || err.message);
-        throw err;
-    }
+    throw err;
+  }
 };
 
 // =====================================
-// Build User Object For D-Pesa FX
+// Build D-Pesa FX User
 // =====================================
 
-exports.buildUser = (profile) => {
+exports.buildUser = (profile = {}) => {
+  const fullName =
+    profile.fullname || profile.full_name || profile.fullName || "";
 
-    return {
+  const email = profile.email || "";
+  const loginId = profile.loginid || profile.loginId || "";
+  const primaryAccount = pickPrimaryAccount(profile, loginId);
 
-        fullName: profile.full_name || "",
-
-        email: profile.email || "",
-
-        nickname: profile.nickname || "",
-
-        loginId: profile.loginid || "",
-
-        currency: profile.currency || "",
-
-        country: profile.country || "",
-
-        accountType: profile.account_type || ""
-
-    };
-
+  return {
+    fullName,
+    nickname: profile.nickname || deriveNickname(fullName, email),
+    email,
+    loginId,
+    currency: profile.currency || primaryAccount?.currency || "",
+    country: profile.country || "",
+    balance: Number(profile.balance ?? primaryAccount?.balance ?? 0),
+    accountType: primaryAccount?.account_type || profile.account_type || "",
+    preferredLanguage: profile.preferred_language || "",
+    accountList: profile.account_list || [],
+  };
 };

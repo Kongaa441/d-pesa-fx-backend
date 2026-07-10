@@ -5,6 +5,7 @@ const { v4: uuidv4 } = require("uuid");
 const {
     users,
     addUser,
+    findByPhone,
     findByEmail
 } = require("../models/User");
 

@@ -1,3 +1,7 @@
+console.log("================================");
+console.log("D-PESA FX BACKEND VERSION 2026-07-04");
+console.log("================================");
+
 require("dotenv").config();
 
 const express = require("express");
@@ -7,6 +11,7 @@ const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
 const derivRoutes = require("./routes/derivRoutes");
+const affiliateRoutes = require("./routes/affiliateRoutes");
 
 const app = express();
 
@@ -21,9 +26,7 @@ const app = express();
 // =====================================
 
 app.use(cors());
-
 app.use(express.json());
-
 app.use(express.urlencoded({ extended: true }));
 
 // =====================================
@@ -31,11 +34,8 @@ app.use(express.urlencoded({ extended: true }));
 // =====================================
 
 app.use((req, res, next) => {
-
-    console.log(`➡️ ${req.method} ${req.originalUrl}`);
-
-    next();
-
+  console.log(`➡️ ${req.method} ${req.originalUrl}`);
+  next();
 });
 
 // =====================================
@@ -43,27 +43,20 @@ app.use((req, res, next) => {
 // =====================================
 
 app.use("/api/auth", authRoutes);
-
 app.use("/api/deriv", derivRoutes);
+app.use("/api/affiliate", affiliateRoutes);
 
 // =====================================
 // Home
 // =====================================
 
 app.get("/", (req, res) => {
-
-    res.json({
-
-        success: true,
-
-        app: "D-Pesa FX Backend",
-
-        version: "2.0.0",
-
-        status: "Running"
-
-    });
-
+  res.json({
+    success: true,
+    app: "D-Pesa FX Backend",
+    version: "2.0.0",
+    status: "Running",
+  });
 });
 
 // =====================================
@@ -71,15 +64,10 @@ app.get("/", (req, res) => {
 // =====================================
 
 app.get("/health", (req, res) => {
-
-    res.json({
-
-        success: true,
-
-        message: "Server is healthy"
-
-    });
-
+  res.json({
+    success: true,
+    message: "Server is healthy",
+  });
 });
 
 // =====================================
@@ -87,15 +75,10 @@ app.get("/health", (req, res) => {
 // =====================================
 
 app.use((req, res) => {
-
-    res.status(404).json({
-
-        success: false,
-
-        message: "Route not found"
-
-    });
-
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
 });
 
 // =====================================
@@ -103,17 +86,11 @@ app.use((req, res) => {
 // =====================================
 
 app.use((err, req, res, next) => {
-
-    console.error(err);
-
-    res.status(500).json({
-
-        success: false,
-
-        message: "Internal Server Error"
-
-    });
-
+  console.error(err);
+  res.status(500).json({
+    success: false,
+    message: "Internal Server Error",
+  });
 });
 
 // =====================================
@@ -122,22 +99,13 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-
-    console.log("");
-
-    console.log("======================================");
-
-    console.log("🚀 D-Pesa FX Backend Started");
-
-    console.log(`🌍 Server : http://localhost:${PORT}`);
-
-    console.log(`❤️ Health : http://localhost:${PORT}/health`);
-
-    console.log(`🔐 OAuth  : http://localhost:${PORT}/api/deriv/connect`);
-
-    console.log("======================================");
-
-    console.log("");
-
+app.listen(PORT, "0.0.0.0", () => {
+  console.log("");
+  console.log("======================================");
+  console.log("🚀 D-Pesa FX Backend Started");
+  console.log(`🌍 Server : http://0.0.0.0:${PORT}`);
+  console.log(`❤️ Health : http://0.0.0.0:${PORT}/health`);
+  console.log(`🔐 OAuth  : http://0.0.0.0:${PORT}/api/deriv/connect`);
+  console.log("======================================");
+  console.log("");
 });

@@ -1,6 +1,7 @@
 const { v4: uuidv4 } = require("uuid");
 
 const deriv = require("../config/derivConfig");
+
 const {
     generatePKCE,
     pkceStore
@@ -14,20 +15,39 @@ exports.connect = async (req, res) => {
 
     try {
 
+        // Generate PKCE
         const {
             codeVerifier,
             codeChallenge
         } = generatePKCE();
 
+        // Generate OAuth State
         const state = uuidv4();
 
-        pkceStore[state] = codeVerifier;
+        // Save verifier
+        pkceStore.set(state, codeVerifier);
+
+        // ===================================
+        // DEBUG
+        // ===================================
+
+        console.log("========================================");
+        console.log("GENERATING DERIV OAUTH URL");
+        console.log("APP ID:", deriv.APP_ID);
+        console.log("Redirect URI:", deriv.REDIRECT_URI);
+        console.log("Scope:", deriv.SCOPE);
+        console.log("State:", state);
+        console.log("========================================");
+
+        // ===================================
+        // Build OAuth URL
+        // ===================================
 
         const params = new URLSearchParams({
 
             response_type: "code",
 
-            client_id: deriv.CLIENT_ID,
+            client_id: deriv.APP_ID,
 
             redirect_uri: deriv.REDIRECT_URI,
 
@@ -44,6 +64,9 @@ exports.connect = async (req, res) => {
         const oauthURL =
             `${deriv.AUTH_URL}?${params.toString()}`;
 
+        console.log("OAuth URL:");
+        console.log(oauthURL);
+
         return res.json({
 
             success: true,
@@ -52,9 +75,14 @@ exports.connect = async (req, res) => {
 
         });
 
-    } catch (err) {
+    }
 
+    catch (err) {
+
+        console.error("========================================");
+        console.error("DERIV CONNECT ERROR");
         console.error(err);
+        console.error("========================================");
 
         return res.status(500).json({
 
