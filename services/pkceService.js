@@ -93,6 +93,8 @@ module.exports = {
 
     getPKCE,
 
-    deletePKCE
+    deletePKCE,
+
+    pkceStore
 
 };
