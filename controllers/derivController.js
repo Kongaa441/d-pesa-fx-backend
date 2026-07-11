@@ -25,7 +25,7 @@ exports.connect = async (req, res) => {
         const state = uuidv4();
 
         // Save verifier
-        pkceStore.set(state, codeVerifier);
+        savePKCE(state, codeVerifier);
 
         // ===================================
         // DEBUG

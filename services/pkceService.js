@@ -1,8 +1,7 @@
 const crypto = require("crypto");
 
 // =====================================
-// Temporary PKCE Store
-// Replace with Redis or Database in production
+// PKCE STORE
 // =====================================
 
 const pkceStore = new Map();
@@ -12,13 +11,11 @@ const pkceStore = new Map();
 // =====================================
 
 function base64UrlEncode(buffer) {
-
     return buffer
         .toString("base64")
         .replace(/\+/g, "-")
         .replace(/\//g, "_")
         .replace(/=/g, "");
-
 }
 
 // =====================================
@@ -42,13 +39,60 @@ function generatePKCE() {
         codeVerifier,
         codeChallenge
     };
+}
 
+// =====================================
+// Save PKCE
+// =====================================
+
+function savePKCE(state, codeVerifier) {
+
+    pkceStore.set(state, codeVerifier);
+
+    console.log("================================");
+    console.log("PKCE SAVED");
+    console.log("State:", state);
+    console.log("Store Size:", pkceStore.size);
+    console.log("================================");
+}
+
+// =====================================
+// Get PKCE
+// =====================================
+
+function getPKCE(state) {
+
+    console.log("================================");
+    console.log("LOOKING FOR PKCE");
+    console.log("State:", state);
+    console.log("Store Size:", pkceStore.size);
+    console.log("================================");
+
+    return pkceStore.get(state);
+}
+
+// =====================================
+// Delete PKCE
+// =====================================
+
+function deletePKCE(state) {
+
+    pkceStore.delete(state);
+
+    console.log("================================");
+    console.log("PKCE REMOVED");
+    console.log("Store Size:", pkceStore.size);
+    console.log("================================");
 }
 
 module.exports = {
 
-    pkceStore,
+    generatePKCE,
 
-    generatePKCE
+    savePKCE,
+
+    getPKCE,
+
+    deletePKCE
 
 };

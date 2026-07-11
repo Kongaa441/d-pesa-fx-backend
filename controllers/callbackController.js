@@ -1,6 +1,9 @@
 const jwt = require("jsonwebtoken");
 
-const { pkceStore } = require("../services/pkceService");
+const {
+    getPKCE,
+    deletePKCE
+} = require("../services/pkceService");
 const derivService = require("../services/derivService");
 
 const {
@@ -43,7 +46,6 @@ exports.callback = async (req, res) => {
             console.log("OAuth Error:", error);
 
             return res.redirect(
-                `${deriv.FRONTEND_URL}?error=${encodeURIComponent(error)}`
             );
 
         }
@@ -70,9 +72,7 @@ exports.callback = async (req, res) => {
         // Verify PKCE State
         // ============================
 
-        const codeVerifier =
-            pkceStore.get(state);
-
+        const codeVerifier = getPKCE(state);
         console.log("PKCE Code Verifier:", codeVerifier ? "FOUND" : "NOT FOUND");
 
         if (!codeVerifier) {
@@ -87,7 +87,7 @@ exports.callback = async (req, res) => {
 
         }
 
-        pkceStore.delete(state);
+       deletePKCE(state);
 
         // ============================
         // Exchange Code For Token
@@ -206,17 +206,20 @@ exports.callback = async (req, res) => {
 
         console.log("Redirecting to Complete Signup...");
 
-        return res.redirect(
+       const params = new URLSearchParams({
+    signupSessionId,
+    fullName: derivUser.fullName || "",
+    nickname: derivUser.nickname || "",
+    email: derivUser.email || "",
+    loginId: derivUser.loginId || "",
+    currency: derivUser.currency || "",
+    balance: String(derivUser.balance || 0),
+    country: derivUser.country || ""
+});
 
-            `${deriv.FRONTEND_URL}/complete-signup?` +
-
-            new URLSearchParams({
-
-                signupSessionId
-
-            }).toString()
-
-        );
+return res.redirect(
+    `dpesafx://complete-signup?${params.toString()}`
+);
 
     }
 
