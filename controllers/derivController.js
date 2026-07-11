@@ -4,7 +4,7 @@ const deriv = require("../config/derivConfig");
 
 const {
     generatePKCE,
-    pkceStore
+    savePKCE
 } = require("../services/pkceService");
 
 // =========================================
