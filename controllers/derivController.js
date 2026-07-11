@@ -44,22 +44,14 @@ exports.connect = async (req, res) => {
         // ===================================
 
         const params = new URLSearchParams({
-
-            response_type: "code",
-
-            client_id: deriv.APP_ID,
-
-            redirect_uri: deriv.REDIRECT_URI,
-
-            scope: deriv.SCOPE,
-
-            state,
-
-            code_challenge: codeChallenge,
-
-            code_challenge_method: "S256"
-
-        });
+    response_type: "code",
+    app_id: deriv.APP_ID,
+    redirect_uri: deriv.REDIRECT_URI,
+    scope: deriv.SCOPE,
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256"
+});
 
         const oauthURL =
             `${deriv.AUTH_URL}?${params.toString()}`;
